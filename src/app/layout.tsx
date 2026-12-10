@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Lens: search to understand any topic",
-  description: "One ranked list of the best learning resources on any topic, from across the web.",
+  description: "Learning resources on any topic from across the web, in one place.",
 };
 
 // Runs before paint so the saved or system theme applies without a flash.

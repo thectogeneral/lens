@@ -11,7 +11,6 @@ export function mk(over: Partial<Result> & { url: string }): Result {
     type: "article",
     source: "searxng",
     sources: [over.source ?? "searxng"],
-    score: 0,
     ...over,
   };
 }

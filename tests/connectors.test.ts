@@ -6,6 +6,7 @@ import { internetArchive } from "@/server/connectors/internet-archive";
 import { abstractFromIndex, openalex } from "@/server/connectors/openalex";
 import { searxng } from "@/server/connectors/searxng";
 import { stackexchange } from "@/server/connectors/stackexchange";
+import { marginalia } from "@/server/connectors/marginalia";
 import { wikipedia } from "@/server/connectors/wikipedia";
 import { youtube } from "@/server/connectors/youtube";
 import { extractItems, monidReddit, monidTiktok } from "@/server/connectors/monid";
@@ -46,6 +47,23 @@ describe("searxng", () => {
     vi.stubEnv("SEARXNG_URL", "http://sx.local");
     mockFetch(() => ({ nope: true }));
     await expect(searxng.search("q", opts, sig())).rejects.toThrow();
+  });
+});
+
+describe("marginalia", () => {
+  it("sends the API-Key header and maps small-web results as blogs", async () => {
+    vi.stubEnv("MARGINALIA_API_KEY", "mykey");
+    const f = mockFetch(() => ({ query: "q", license: "CC", results: [{ url: "https://alice.example/post", title: "My post", description: "d" }] }));
+    const [r] = await marginalia.search("q", opts, sig());
+    expect(r).toMatchObject({ url: "https://alice.example/post", type: "blog", snippet: "d" });
+    expect((f.mock.calls[0]?.[1]?.headers as Record<string, string>)["API-Key"]).toBe("mykey");
+    expect(String(f.mock.calls[0]?.[0])).toContain("api2.marginalia-search.com");
+  });
+  it("falls back to the shared public key and fails (not crashes) when rate limited", async () => {
+    vi.stubEnv("MARGINALIA_API_KEY", "");
+    const f = mockFetch(() => ({}), 429);
+    await expect(marginalia.search("q", opts, sig())).rejects.toThrow();
+    expect((f.mock.calls[0]?.[1]?.headers as Record<string, string>)["API-Key"]).toBe("public");
   });
 });
 

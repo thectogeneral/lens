@@ -5,7 +5,7 @@ import { env } from "../env";
 
 export function cacheKey(normalizedQuery: string, types: ResultType[]): string {
   return createHash("sha1")
-    .update(normalizedQuery.toLowerCase() + "|" + [...types].sort().join(","))
+    .update("v2|" + normalizedQuery.toLowerCase() + "|" + [...types].sort().join(","))
     .digest("hex");
 }
 

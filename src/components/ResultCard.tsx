@@ -4,6 +4,7 @@ import { formatCount, formatDate, label } from "@/lib/format";
 
 const TYPE_LABEL: Record<Result["type"], string> = {
   article: "Article",
+  blog: "Blog",
   video: "Video",
   discussion: "Discussion",
   paper: "Paper",
@@ -90,12 +91,6 @@ export function ResultCard({ r }: { r: Result }) {
             </a>
           )}
         </div>
-        {r.scoreBreakdown && (
-          <details className="mt-1 text-xs text-zinc-400">
-            <summary className="cursor-pointer">score {r.score.toFixed(4)}</summary>
-            <pre>{JSON.stringify(r.scoreBreakdown, null, 1)}</pre>
-          </details>
-        )}
       </div>
     </article>
   );

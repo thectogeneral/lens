@@ -6,10 +6,11 @@ import { label } from "@/lib/format";
 import { SseParser } from "@/lib/sse";
 import { ResultCard, StartHere } from "./ResultCard";
 
-type TabId = "all" | "article" | "video" | "discussion" | "paper" | "archived";
+type TabId = "all" | "article" | "blog" | "video" | "discussion" | "paper" | "archived";
 const TABS: { id: TabId; text: string }[] = [
   { id: "all", text: "All" },
   { id: "article", text: "Articles" },
+  { id: "blog", text: "Blogs" },
   { id: "video", text: "Videos" },
   { id: "discussion", text: "Discussions" },
   { id: "paper", text: "Papers" },
@@ -80,7 +81,7 @@ export function ResultsView({ query }: { query: string }) {
   const startHere = useMemo(() => results.find((r) => r.type === "reference"), [results]);
   const list = useMemo(() => results.filter((r) => r !== startHere), [results, startHere]);
   const counts = useMemo(() => {
-    const c: Record<TabId, number> = { all: list.length, article: 0, video: 0, discussion: 0, paper: 0, archived: 0 };
+    const c: Record<TabId, number> = { all: list.length, article: 0, blog: 0, video: 0, discussion: 0, paper: 0, archived: 0 };
     for (const r of list) if (r.type !== "reference") c[r.type as ResultType & TabId] += 1;
     return c;
   }, [list]);

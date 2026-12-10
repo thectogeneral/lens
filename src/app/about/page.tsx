@@ -16,17 +16,17 @@ export default function About() {
       <h2 className="pt-2 text-xl font-semibold">Sources</h2>
       <ul className="list-disc space-y-1 pl-6">
         <li>Web articles: a self-hosted SearXNG instance.</li>
+        <li>Personal and independent blogs: Marginalia Search (CC-BY-NC-SA 4.0) and blog sites found in web results.</li>
         <li>Reference: Wikipedia.</li>
         <li>Discussions: Hacker News, Stack Exchange, and Reddit when configured.</li>
         <li>Videos: YouTube, and TikTok when configured.</li>
         <li>Papers: OpenAlex.</li>
         <li>Archived material and books: the Internet Archive. Dead links get a Wayback Machine copy when one exists.</li>
       </ul>
-      <h2 className="pt-2 text-xl font-semibold">Ranking</h2>
+      <h2 className="pt-2 text-xl font-semibold">Ordering</h2>
       <p>
-        Each source ranks its own list. Lens combines them with Reciprocal Rank Fusion, so a page that several sources
-        agree on rises. Small, capped boosts reward engagement (points, comments, views) and, for time-sensitive
-        searches, recency. No single website can take more than three of the top fifteen results.
+        Lens does not rank results. It merges what each source returns and interleaves them, so sources take turns and
+        each keeps its own order. A page returned by several sources appears once, with all of its sources listed.
       </p>
       <h2 className="pt-2 text-xl font-semibold">What Lens shows and stores</h2>
       <p>

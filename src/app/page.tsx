@@ -16,7 +16,7 @@ export default function Home() {
       <main id="main" className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 pb-32">
         <h1 className="mb-2 text-5xl font-semibold tracking-tight">Lens</h1>
         <p className="mb-8 text-center text-zinc-600 dark:text-zinc-400">
-          Search to understand. One ranked list of the best articles, videos, discussions, papers and archives on any topic.
+          Search to understand. One place for articles, blogs, videos, discussions, papers and archives on any topic.
         </p>
         <SearchBox large />
         <ul className="mt-6 flex flex-wrap justify-center gap-2" aria-label="Example topics">

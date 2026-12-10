@@ -13,10 +13,15 @@ Each entry: what differs from the brief (or what the brief left open), and why.
 - **better-sqlite3** behind a `Store` interface (`db/store.ts`); Postgres can replace `db/sqlite.ts`.
 - **Dev server port.** Port 3000 was taken on the dev machine; `pnpm dev` uses Next's default, run `pnpm exec next dev -p 3100` if needed.
 
+## Ranking removed, blogs added (change request)
+- **No ranking.** RRF, engagement/recency boosts, the per-domain diversity pass, `ranking.config.ts`, `score`/`scoreBreakdown` and the `rerank()` hook were removed. Results are **interleaved** round-robin across sources in registry order (`pipeline/rank.ts`). Streaming snapshots re-interleave as sources arrive, so items can shift position while loading. Cache keys are versioned (`v2|`) so old ranked entries are not served.
+- **Why blogs were missing:** no source targeted them, and SearXNG's upstream engines favour large publishers.
+- **Blogs:** new `blog` result type and Blogs tab. Marginalia Search (`api2.marginalia-search.com`, `API-Key` header; the old `api.marginalia.nu/public/...` is deprecated). The shared key `public` is rate-limited (429/503 shows as a failed source). Results are CC-BY-NC-SA 4.0, so this is for non-commercial use; check Marginalia's terms before commercial use. SearXNG article results are retagged `blog` by a host/path heuristic (`lib/blog.ts`): known blog platforms (Substack, Medium, WordPress, GitHub Pages, ...) and `blog.` subdomains, excluding a short list of big companies. `/blog/` paths are intentionally not used because company blogs (e.g. pluralsight.com/blog) would match. A personal blog on its own domain is only found via Marginalia, not by this heuristic.
+
 ## Pipeline
 - **Quota is windowed counters, not token buckets.** Fixed budgets (YouTube 10,000 units/day, Monid 50/h, 200/day) are exactly what counters model. YouTube costs 101 units per search (100 `search.list` + 1 `videos.list` for view counts). The day window uses Pacific time (YouTube's reset).
 - **Only complete answers are cached.** A response is cached only if no connector errored or timed out (quota/skipped are fine). Otherwise one flaky source would be missing for 24h. Cost: a persistently flaky source means that query is never cached.
-- **Cache stores the full ranked list**; `limit` is applied on read. The key is `sha1(lowercased query + sorted types)`.
+- **Cache stores the full interleaved list**; `limit` is applied on read. The key is `sha1(lowercased query + sorted types)`.
 - **http and https dedupe together** (canonical URLs use https).
 - **Stack Exchange** searches one site (`STACKEXCHANGE_SITE`, default stackoverflow) to protect the 300 requests/day keyless quota. Non-programming topics will get weak results from it.
 - **Internet Archive** is the slowest source (1 to 3.5s) and sometimes hits the 3.5s default timeout. Streaming hides this; the non-streaming `/api/search` waits for it.

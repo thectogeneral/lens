@@ -1,6 +1,6 @@
 # Lens
 
-A live meta-search engine for learning any topic. Each query fans out in parallel to existing sources (SearXNG, Wikipedia, Hacker News, YouTube, Stack Exchange, Internet Archive, OpenAlex, Reddit/TikTok via Monid), then normalizes, dedupes and ranks the results. Nothing is crawled or stored beyond a cache and an aggregate query log.
+A live meta-search engine for learning any topic. Each query fans out in parallel to existing sources (SearXNG, Marginalia for personal blogs, Wikipedia, Hacker News, YouTube, Stack Exchange, Internet Archive, OpenAlex, Reddit/TikTok via Monid), then normalizes, dedupes and interleaves the results (Lens does not rank). Nothing is crawled or stored beyond a cache and an aggregate query log.
 
 ## Setup
 
@@ -21,7 +21,7 @@ Only SearXNG is needed; Wikipedia, Hacker News, Stack Exchange, Internet Archive
 | `CONTACT_EMAIL` | Put in the User-Agent / OpenAlex polite pool |
 | `CONNECTOR_TIMEOUT_MS` | Per-connector timeout (default 3500) |
 | `CACHE_TTL_SECONDS` | Search cache TTL (default 86400) |
-| `STACKEXCHANGE_KEY`, `STACKEXCHANGE_SITE`, `OPENALEX_API_KEY`, `DATABASE_PATH`, `RATE_LIMIT_PER_MIN` | Optional |
+| `MARGINALIA_API_KEY`, `STACKEXCHANGE_KEY`, `STACKEXCHANGE_SITE`, `OPENALEX_API_KEY`, `DATABASE_PATH`, `RATE_LIMIT_PER_MIN` | Optional |
 
 ## Scripts
 
@@ -55,16 +55,16 @@ export const mysource: Connector = {
 };
 ```
 
-Then add it to `connectors` in `connectors/index.ts`, a label in `lib/format.ts`, and a weight in `pipeline/ranking.config.ts`. For metered APIs call `consumeQuota()` and add a limit in `services/quota.ts`.
+Then add it to `connectors` in `connectors/index.ts` and a label in `lib/format.ts`. For metered APIs call `consumeQuota()` and add a limit in `services/quota.ts`.
 
-## Ranking
+## Ordering (no ranking)
 
-Reciprocal Rank Fusion (k=60) across sources, plus capped log-scaled engagement and (time-sensitive queries only) recency boosts, then at most 3 results per domain in the top 15. All weights are in `src/server/pipeline/ranking.config.ts`; `scoreBreakdown` is attached in dev.
+Lens does not score or rank. Results are interleaved round-robin across sources, each source keeping the order it returned; a URL several sources return appears once at its earliest slot. Personal blogs come from Marginalia (set `MARGINALIA_API_KEY` for a free personal key; the shared `public` key is often rate-limited) and from SearXNG results on known blog hosts/paths (`src/lib/blog.ts`). Marginalia results are CC-BY-NC-SA 4.0.
 
 ## Known limits
 
 - Monid body/output shapes are unverified without a key (see DECISIONS.md).
 - Internet Archive and Hacker News latency varies; slow sources time out rather than block.
-- Stack Exchange searches one site; English only; no accounts, crawler or AI summaries (extension points: `rerank()` hook, connector registry).
+- Stack Exchange searches one site; English only; no accounts, crawler or AI summaries (extension point: the connector registry).
 - SQLite + in-memory rate limiting suit one instance; swap the `Store` interface for Postgres/Redis to scale.
 - The safety filter is a small keyword list.

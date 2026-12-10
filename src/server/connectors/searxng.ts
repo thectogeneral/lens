@@ -18,7 +18,7 @@ const schema = z.object({
 
 export const searxng: Connector = {
   id: "searxng",
-  types: ["article"],
+  types: ["article", "blog"],
   enabled: () => Boolean(env.searxngUrl),
   async search(q, opts, signal) {
     const url = new URL("/search", env.searxngUrl);

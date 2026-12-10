@@ -1,6 +1,6 @@
-export type ResultType = "article" | "video" | "discussion" | "paper" | "archived" | "reference";
+export type ResultType = "article" | "blog" | "video" | "discussion" | "paper" | "archived" | "reference";
 
-export const RESULT_TYPES: ResultType[] = ["article", "video", "discussion", "paper", "archived", "reference"];
+export const RESULT_TYPES: ResultType[] = ["article", "blog", "video", "discussion", "paper", "archived", "reference"];
 
 export interface Engagement {
   score?: number;
@@ -34,8 +34,6 @@ export interface Result {
   author?: string;
   engagement?: Engagement;
   archivedUrl?: string;
-  score: number;
-  scoreBreakdown?: Record<string, number>;
 }
 
 export type ConnectorStatus = "ok" | "error" | "timeout" | "quota" | "skipped";

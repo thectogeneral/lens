@@ -8,7 +8,7 @@ import { applyCachedArchives } from "../services/wayback";
 import { dedupe, type SourceList } from "./dedupe";
 import { fanout } from "./fanout";
 import { normalizeRaw } from "./normalize";
-import { rank } from "./rank";
+import { interleave } from "./rank";
 
 export function groupCounts(results: Result[]): Record<ResultType, number> {
   const g = Object.fromEntries(RESULT_TYPES.map((t) => [t, 0])) as Record<ResultType, number>;
@@ -22,7 +22,7 @@ export function buildResponse(
   reports: ConnectorReport[],
   cached: boolean,
 ): SearchResponse {
-  const results = rank(dedupe(lists), query);
+  const results = interleave(dedupe(lists), lists.map((l) => l.source));
   return { query, results, groups: groupCounts(results), connectors: reports, cached };
 }
 
@@ -37,7 +37,7 @@ export interface SearchParams {
   log?: boolean;
 }
 
-/** Non-streaming search: cache → fan out → normalize → dedupe → rank → cache. */
+/** Non-streaming search: cache → fan out → normalize → dedupe → interleave → cache. */
 export async function runSearch(p: SearchParams): Promise<SearchResponse> {
   const key = cacheKey(p.query, p.types);
   const hit = p.fresh ? null : getCachedSearch(key);

@@ -24,6 +24,7 @@ export function dedupe(lists: SourceList[]): Merged[] {
       }
       const m = existing.result;
       if (!m.sources.includes(source)) m.sources.push(source);
+      if (r.type === "blog" && m.type === "article") m.type = "blog"; // the more specific label wins
       existing.ranks[source] = Math.min(existing.ranks[source] ?? Infinity, rank);
       if (r.snippet.length > m.snippet.length) m.snippet = r.snippet;
       m.thumbnail ??= r.thumbnail;

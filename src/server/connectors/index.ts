@@ -6,11 +6,13 @@ import { youtube } from "./youtube";
 import { stackexchange } from "./stackexchange";
 import { internetArchive } from "./internet-archive";
 import { openalex } from "./openalex";
+import { marginalia } from "./marginalia";
 import { monidReddit, monidTiktok } from "./monid";
 
 /** Registry. Add new connectors here, in priority order. */
 export const connectors: Connector[] = [
   searxng,
+  marginalia,
   wikipedia,
   hackernews,
   youtube,

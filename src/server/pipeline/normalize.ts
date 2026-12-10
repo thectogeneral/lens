@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { RawResult, Result } from "@/lib/types";
+import { isPersonalBlog } from "@/lib/blog";
 import { stripHtml } from "../services/http";
 
 const TRACKING_PARAMS = /^(utm_.*|fbclid|gclid|dclid|msclkid|mc_cid|mc_eid|igshid|ref|ref_src|ref_url|spm|_ga|yclid)$/i;
@@ -69,14 +70,13 @@ export function normalizeRaw(source: string, raws: RawResult[]): Result[] {
       canonicalUrl,
       title: truncate(title, 200),
       snippet: truncate(stripHtml(r.snippet), 300),
-      type: r.type,
+      type: r.type === "article" && isPersonalBlog(url) ? "blog" : r.type,
       source,
       sources: [source],
       publishedAt: safeIso(r.publishedAt),
       thumbnail: safeHttpUrl(r.thumbnail),
       author: r.author ? truncate(stripHtml(r.author), 100) : undefined,
       engagement: r.engagement,
-      score: 0,
     });
   }
   return out;
