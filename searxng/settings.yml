@@ -1,0 +1,11 @@
+use_default_settings: true
+general:
+  instance_name: "Lens SearXNG"
+search:
+  formats:
+    - html
+    - json
+server:
+  secret_key: "change-me-local-dev-only"
+  limiter: false
+  image_proxy: false

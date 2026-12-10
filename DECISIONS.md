@@ -1,0 +1,39 @@
+# Decisions and deviations from the brief
+
+Each entry: what differs from the brief (or what the brief left open), and why.
+
+## Verified against live docs/APIs
+- **Monid free tier is shared, not per platform.** The registry (`api.monid.ai/public/v1/...`) says 50/hour and 200/day *shared* by the Instagram, YouTube, TikTok, X, Reddit and LinkedIn tools, per workspace. Reddit and TikTok therefore draw from one `monid` quota pool (`services/quota.ts`), not two.
+- **Monid call shape.** `POST https://api.monid.ai/v1/run`, Bearer key, body `{provider:"sft", endpoint:"/free/reddit/search"|"/free/tiktok/search", maxCost:0, input:{body,queryParams,pathParams}}`. `maxCost: 0` guarantees we can never spend money. **Unverified:** the body field name (`query`) and the output container shape need a key to inspect, so `extractItems` accepts an array or the first array-valued field and Zod-validates each item. A 404 means "no match" per the docs and returns `[]`. Test with a real key before relying on it.
+- **OpenAlex** now has a small shared free budget without a key. We send `mailto=CONTACT_EMAIL` and an optional `OPENALEX_API_KEY` if set.
+- **Hacker News** results link to the HN thread (type discussion), not the submitted article, so the Discussions tab is useful. The article itself is expected to arrive via SearXNG and dedupe naturally.
+
+## Tooling
+- **TypeScript 6, not 7.** typescript-eslint does not support TS 7 yet, so `pnpm lint` crashed.
+- **better-sqlite3** behind a `Store` interface (`db/store.ts`); Postgres can replace `db/sqlite.ts`.
+- **Dev server port.** Port 3000 was taken on the dev machine; `pnpm dev` uses Next's default, run `pnpm exec next dev -p 3100` if needed.
+
+## Pipeline
+- **Quota is windowed counters, not token buckets.** Fixed budgets (YouTube 10,000 units/day, Monid 50/h, 200/day) are exactly what counters model. YouTube costs 101 units per search (100 `search.list` + 1 `videos.list` for view counts). The day window uses Pacific time (YouTube's reset).
+- **Only complete answers are cached.** A response is cached only if no connector errored or timed out (quota/skipped are fine). Otherwise one flaky source would be missing for 24h. Cost: a persistently flaky source means that query is never cached.
+- **Cache stores the full ranked list**; `limit` is applied on read. The key is `sha1(lowercased query + sorted types)`.
+- **http and https dedupe together** (canonical URLs use https).
+- **Stack Exchange** searches one site (`STACKEXCHANGE_SITE`, default stackoverflow) to protect the 300 requests/day keyless quota. Non-programming topics will get weak results from it.
+- **Internet Archive** is the slowest source (1 to 3.5s) and sometimes hits the 3.5s default timeout. Streaming hides this; the non-streaming `/api/search` waits for it.
+- **Suggestions** use popular logged queries plus Wikipedia `opensearch` titles. The old Wikipedia "related" REST endpoint is retired, so `morelike:` related-article suggestions were left out.
+
+## Archive fallback
+- Dead means HEAD status 404, 410, 401, 402, 403, or a network failure (DNS, refused, TLS). **Timeouts are inconclusive**, never marked dead, never cached. A failed Wayback lookup is also uncached.
+- The Wayback availability lookup gets a **4s timeout** (HEAD check stays 2s): that API is often slow and only runs for confirmed-dead links.
+- HEAD checks honour **robots.txt** (own parser, 1h cache; unreachable or 5xx robots means no request) and refuse loopback/private/link-local targets (SSRF guard, redirects re-validated). DNS-rebinding is not handled.
+- Only `article` results are checked (top 30 per search), 8 concurrent.
+- `/api/search` (non-streaming) never does network enrichment; it only overlays archive links already cached by streaming.
+
+## Safety and privacy
+- The query filter is a short regex list, a coarse first line, not moderation.
+- Query log stores normalized text + count only. IPs live only in the in-memory rate limiter. The limiter trusts `X-Forwarded-For`, so deploy behind a proxy that sets it.
+
+## UI
+- First paint is server-rendered (shell, header, tabs, skeletons); results then stream in client-side. `reference` results appear in All and the top one is the Start here card; there is no separate tab for them.
+- Score breakdown is shown on cards in development only.
+- Not implemented (per brief): embedding re-rank (hook `rerank()` exists in `pipeline/rank.ts`), crawler, AI summaries.
