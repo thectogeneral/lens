@@ -30,7 +30,7 @@ export const internetArchive: Connector = {
     // Quote-free query keeps relevance behaviour; restrict to readable/watchable media.
     p.set("q", `(${q}) AND mediatype:(texts OR movies OR audio OR web)`);
     for (const f of ["identifier", "title", "description", "creator", "date", "downloads"]) p.append("fl[]", f);
-    p.set("rows", String(Math.min(opts.limit, 15)));
+    p.set("rows", String(Math.min(opts.limit, 25)));
     p.set("page", "1");
     p.set("output", "json");
     const data = await getJson(url.toString(), schema, signal);

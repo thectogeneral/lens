@@ -9,3 +9,13 @@ server:
   secret_key: "change-me-local-dev-only"
   limiter: false
   image_proxy: false
+# SearXNG's default general-web engines (duckduckgo, google cse) frequently time
+# out or hit CAPTCHAs, leaving almost no web coverage. Mojeek (own index) is
+# enabled as an additional general engine. Startpage was tried but hits CAPTCHAs.
+engines:
+  - name: mojeek
+    inactive: false
+    disabled: false
+outgoing:
+  request_timeout: 5.0
+  max_request_timeout: 10.0

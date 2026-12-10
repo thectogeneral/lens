@@ -19,7 +19,7 @@ export const marginalia: Connector = {
   async search(q, opts, signal) {
     const url = new URL("https://api2.marginalia-search.com/search");
     url.searchParams.set("query", q);
-    url.searchParams.set("count", String(Math.min(opts.limit, 15)));
+    url.searchParams.set("count", String(Math.min(opts.limit, 30)));
     url.searchParams.set("dc", "2"); // at most 2 results per domain
     const key = process.env.MARGINALIA_API_KEY || "public";
     const data = await getJson(url.toString(), schema, signal, { "API-Key": key });

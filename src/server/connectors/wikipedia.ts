@@ -28,7 +28,7 @@ export const wikipedia: Connector = {
     p.set("action", "query");
     p.set("generator", "search");
     p.set("gsrsearch", q);
-    p.set("gsrlimit", String(Math.min(opts.limit, 8)));
+    p.set("gsrlimit", String(Math.min(opts.limit, 15)));
     p.set("prop", "pageimages|extracts");
     p.set("exintro", "1");
     p.set("explaintext", "1");

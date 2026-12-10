@@ -19,6 +19,6 @@ export async function GET(req: NextRequest) {
   if (!query) return NextResponse.json({ error: "missing_query", message: "Enter a topic to search." }, { status: 400 });
   if (isBlockedQuery(query)) return NextResponse.json({ error: "blocked", message: SAFETY_MESSAGE }, { status: 422 });
   const types = parseTypes(sp.get("types"));
-  const limit = Math.min(100, Math.max(1, Number(sp.get("limit")) || 40));
+  const limit = Math.min(200, Math.max(1, Number(sp.get("limit")) || 40));
   return NextResponse.json(await runSearch({ query, types, limit }));
 }

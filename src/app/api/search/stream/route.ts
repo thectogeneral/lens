@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
   if (!query) return NextResponse.json({ error: "missing_query", message: "Enter a topic to search." }, { status: 400 });
   if (isBlockedQuery(query)) return NextResponse.json({ error: "blocked", message: SAFETY_MESSAGE }, { status: 422 });
   const types = parseTypes(sp.get("types"));
-  const limit = Math.min(100, Math.max(1, Number(sp.get("limit")) || 60));
+  const limit = Math.min(200, Math.max(1, Number(sp.get("limit")) || 200));
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({

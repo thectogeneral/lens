@@ -32,7 +32,7 @@ export const stackexchange: Connector = {
     p.set("site", site());
     p.set("order", "desc");
     p.set("sort", "relevance");
-    p.set("pagesize", String(Math.min(opts.limit, 15)));
+    p.set("pagesize", String(Math.min(opts.limit, 30)));
     if (env.stackKey) p.set("key", env.stackKey);
     const data = await getJson(url.toString(), schema, signal);
     return data.items.map((i) => ({

@@ -34,7 +34,7 @@ export const openalex: Connector = {
     const url = new URL("https://api.openalex.org/works");
     const p = url.searchParams;
     p.set("search", q);
-    p.set("per-page", String(Math.min(opts.limit, 15)));
+    p.set("per-page", String(Math.min(opts.limit, 25)));
     p.set(
       "select",
       "id,doi,title,publication_date,cited_by_count,primary_location,authorships,abstract_inverted_index",

@@ -26,7 +26,7 @@ export const hackernews: Connector = {
     const url = new URL("https://hn.algolia.com/api/v1/search");
     url.searchParams.set("query", q);
     url.searchParams.set("tags", "story");
-    url.searchParams.set("hitsPerPage", String(Math.min(opts.limit, 20)));
+    url.searchParams.set("hitsPerPage", String(Math.min(opts.limit, 30)));
     const data = await getJson(url.toString(), schema, signal);
     return data.hits
       .filter((h) => h.title)
