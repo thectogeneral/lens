@@ -9,6 +9,8 @@ import { stackexchange } from "@/server/connectors/stackexchange";
 import { marginalia } from "@/server/connectors/marginalia";
 import { substack } from "@/server/connectors/substack";
 import { devto } from "@/server/connectors/devto";
+import { hnBlogs } from "@/server/connectors/hn-blogs";
+import { wordpress } from "@/server/connectors/wordpress";
 import { searxngBlogs } from "@/server/connectors/searxng";
 import { wikipedia } from "@/server/connectors/wikipedia";
 import { youtube } from "@/server/connectors/youtube";
@@ -241,5 +243,29 @@ describe("searxng-blogs", () => {
     const f = mockFetch(() => ({ results: [] }));
     await searxngBlogs.search("rust", opts, sig());
     expect(new URL(String(f.mock.calls[0]?.[0])).searchParams.get("q")).toContain('rust ("my thoughts" OR newsletter');
+  });
+});
+
+describe("hn-blogs", () => {
+  it("links to the article and keeps only independent sites", async () => {
+    mockFetch(() => ({
+      hits: [
+        { title: "Mine", url: "https://alice.dev/posts/x", points: 120 },
+        { title: "Corp", url: "https://www.nytimes.com/x" },
+        { title: "Ask HN", url: null },
+      ],
+    }));
+    const out = await hnBlogs.search("q", opts, sig());
+    expect(out.map((r) => r.url)).toEqual(["https://alice.dev/posts/x"]);
+    expect(out[0]).toMatchObject({ type: "blog", snippet: "Shared on Hacker News (120 points)" });
+  });
+});
+
+describe("wordpress", () => {
+  it("maps reader posts as blogs and strips HTML", async () => {
+    const f = mockFetch(() => ({ posts: [{ URL: "https://bob.blog/a", title: "Hi &amp; bye", excerpt: "<p>x</p>", site_name: "Bob" }] }));
+    const [r] = await wordpress.search("q", opts, sig());
+    expect(r).toMatchObject({ url: "https://bob.blog/a", title: "Hi & bye", snippet: "x", type: "blog", author: "Bob" });
+    expect(String(f.mock.calls[0]?.[0])).toContain("public-api.wordpress.com/rest/v1.1/read/search");
   });
 });

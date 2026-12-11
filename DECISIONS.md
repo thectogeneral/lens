@@ -49,4 +49,10 @@ Each entry: what differs from the brief (or what the brief left open), and why.
 - `lib/blog.ts` also recognises beehiiv, buttondown, mataroa, micro.blog, hey.com, typepad, weebly, wixsite, squarespace, svbtle, neocities, omg.lol, `*.blog` and `newsletter.*` hosts.
 - **Deliberate bias toward blogs**: in the interleave, a blog at source-rank N is placed as if at rank N*0.5, so blogs are about twice as dense near the top. This is a type preference, not relevance scoring; each source still keeps its own order. Cache key prefix bumped to v3.
 - SearXNG load: every page is a request to upstream engines, and bursts got DuckDuckGo (CAPTCHA), Google CSE (too many requests) and Mojeek (access denied) blocked. Page counts were cut to 2 (web) and 1 (blogs), and `suspended_times` in `searxng/settings.yml` is 5 minutes instead of the 24h default.
+- More newsletters and people's own domains (second round):
+  - **`hn-blogs`**: Hacker News (Algolia) stories, but linking to the submitted article and keeping only URLs on sites that are not big platforms, publishers, companies' docs or gov/edu (`isIndependentSite` in `lib/blog.ts`). This is the main source of posts on personal domains (e.g. seangoedecke.com, robertheaton.com). The exclusion list is heuristic: small company blogs still get through.
+  - **`wordpress`**: WordPress.com Reader search (`https://public-api.wordpress.com/rest/v1.1/read/search?q=&number=`, keyless). Relevance is loose. Measured 3.8–5.8s per request, so connectors can now set `minTimeoutMs` (WordPress: 7s); everything else keeps the 3.5s default.
+  - **`searxng-newsletters`**: SearXNG query restricted with `site:` to beehiiv, buttondown, ghost.io, bearblog.dev, mataroa.blog, micro.blog, substack.com and wordpress.com (1 page).
+  - Substack now fetches 2 result pages (second best-effort). Cache key prefix v4.
+  - Upstream load: a search now sends 4 SearXNG requests (web ×2, blogs, newsletters). If engines get CAPTCHA'd again, drop the web page count to 1 first.
 

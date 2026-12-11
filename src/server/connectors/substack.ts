@@ -28,13 +28,20 @@ export const substack: Connector = {
   types: ["blog"],
   enabled: () => true,
   async search(q, opts, signal) {
-    const url = new URL("https://substack.com/api/v1/post/search");
-    url.searchParams.set("query", q);
-    url.searchParams.set("page", "0");
-    url.searchParams.set("includePlatformResults", "true");
-    const data = await getJson(url.toString(), schema, signal);
-    return data.results
-      .filter((r) => r.title && r.canonical_url)
+    // Two pages (~12 posts each); the second is best-effort.
+    const page = (n: number) => {
+      const url = new URL("https://substack.com/api/v1/post/search");
+      url.searchParams.set("query", q);
+      url.searchParams.set("page", String(n));
+      url.searchParams.set("includePlatformResults", "true");
+      return getJson(url.toString(), schema, signal);
+    };
+    const [first, second] = await Promise.allSettled([page(0), page(1)]);
+    if (first.status === "rejected") throw first.reason;
+    const results = [...first.value.results, ...(second.status === "fulfilled" ? second.value.results : [])];
+    const seen = new Set<string>();
+    return results
+      .filter((r) => r.title && r.canonical_url && !seen.has(r.canonical_url) && seen.add(r.canonical_url))
       .slice(0, Math.max(opts.limit, 25))
       .map((r) => ({
         url: r.canonical_url as string,

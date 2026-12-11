@@ -7,6 +7,8 @@ export interface SearchOpts {
 export interface Connector {
   id: string;
   types: ResultType[];
+  /** Per-connector timeout floor in ms, for sources that are known to be slow. */
+  minTimeoutMs?: number;
   enabled(): boolean;
   search(q: string, opts: SearchOpts, signal: AbortSignal): Promise<RawResult[]>;
 }

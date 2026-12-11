@@ -21,7 +21,8 @@ export async function runConnector(
 ): Promise<{ report: ConnectorReport; raws: RawResult[] }> {
   const start = Date.now();
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(new Error("timeout")), timeoutMs);
+  const ms = Math.max(timeoutMs, c.minTimeoutMs ?? 0);
+  const timer = setTimeout(() => ctrl.abort(new Error("timeout")), ms);
   const onParentAbort = () => ctrl.abort(parent?.reason);
   parent?.addEventListener("abort", onParentAbort, { once: true });
   const done = (status: ConnectorReport["status"], raws: RawResult[] = []) => ({

@@ -70,3 +70,11 @@ export const searxngBlogs = makeSearxng(
   (q) => `${q} ("my thoughts" OR newsletter OR "personal blog")`,
   1,
 );
+
+/** Newsletter and personal-blog platforms, queried by site. */
+export const searxngNewsletters = makeSearxng(
+  "searxng-newsletters",
+  (q) =>
+    `${q} (site:beehiiv.com OR site:buttondown.com OR site:ghost.io OR site:bearblog.dev OR site:mataroa.blog OR site:micro.blog OR site:substack.com OR site:wordpress.com)`,
+  1,
+);

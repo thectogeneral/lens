@@ -85,4 +85,12 @@ describe("blog detection", () => {
     expect(isPersonalBlog("https://alice.mataroa.blog/a")).toBe(true);
     expect(isPersonalBlog("https://www.nytimes.com/a")).toBe(false);
   });
+
+  it("treats unknown personal domains as independent, big platforms not", async () => {
+    const { isIndependentSite } = await import("@/lib/blog");
+    expect(isIndependentSite("https://www.seangoedecke.com/good-system-design/")).toBe(true);
+    expect(isIndependentSite("https://github.com/a/b")).toBe(false);
+    expect(isIndependentSite("https://www.theverge.com/x")).toBe(false);
+    expect(isIndependentSite("https://design-system.service.gov.uk/")).toBe(false);
+  });
 });
