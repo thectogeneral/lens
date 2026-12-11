@@ -42,3 +42,11 @@ Each entry: what differs from the brief (or what the brief left open), and why.
 - First paint is server-rendered (shell, header, tabs, skeletons); results then stream in client-side. `reference` results appear in All and the top one is the Start here card; there is no separate tab for them.
 - Score breakdown is shown on cards in development only.
 - Not implemented (per brief): embedding re-rank (hook `rerank()` exists in `pipeline/rank.ts`), crawler, AI summaries.
+
+## More personal blogs, newsletters and personal sites
+- New blog sources: **Substack** post search (`https://substack.com/api/v1/post/search?query=&page=0&includePlatformResults=true`, keyless) and **DEV** (`https://dev.to/api/articles/search?q=&per_page=`, keyless). Neither is an officially documented, stable contract: Substack's endpoint is undocumented (found by probing the live API) and DEV's search endpoint belongs to its V0 beta API (the server says so in a `warning` header). Schemas are lenient and a break only marks that source as errored. Hashnode was probed and skipped: its GraphQL endpoint did not answer unauthenticated queries as expected.
+- **`searxng-blogs`**: a second SearXNG connector whose query is `q ("my thoughts" OR newsletter OR "personal blog")`, which surfaces far more personal sites than the plain query. Results become `blog` only if the URL looks like one (`lib/blog.ts`), so it is a nudge, not a guarantee.
+- `lib/blog.ts` also recognises beehiiv, buttondown, mataroa, micro.blog, hey.com, typepad, weebly, wixsite, squarespace, svbtle, neocities, omg.lol, `*.blog` and `newsletter.*` hosts.
+- **Deliberate bias toward blogs**: in the interleave, a blog at source-rank N is placed as if at rank N*0.5, so blogs are about twice as dense near the top. This is a type preference, not relevance scoring; each source still keeps its own order. Cache key prefix bumped to v3.
+- SearXNG load: every page is a request to upstream engines, and bursts got DuckDuckGo (CAPTCHA), Google CSE (too many requests) and Mojeek (access denied) blocked. Page counts were cut to 2 (web) and 1 (blogs), and `suspended_times` in `searxng/settings.yml` is 5 minutes instead of the 24h default.
+

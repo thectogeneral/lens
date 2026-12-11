@@ -1,5 +1,7 @@
 import type { Connector } from "./types";
-import { searxng } from "./searxng";
+import { searxng, searxngBlogs } from "./searxng";
+import { substack } from "./substack";
+import { devto } from "./devto";
 import { wikipedia } from "./wikipedia";
 import { hackernews } from "./hackernews";
 import { youtube } from "./youtube";
@@ -12,7 +14,10 @@ import { monidReddit, monidTiktok } from "./monid";
 /** Registry. Add new connectors here, in priority order. */
 export const connectors: Connector[] = [
   searxng,
+  searxngBlogs,
   marginalia,
+  substack,
+  devto,
   wikipedia,
   hackernews,
   youtube,

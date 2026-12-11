@@ -5,6 +5,15 @@ search:
   formats:
     - html
     - json
+  # Default suspensions are 24h for access-denied / captcha, which silently
+  # kills an engine for a whole day after a burst. Retry after 5 minutes.
+  suspended_times:
+    SearxEngineAccessDenied: 300
+    SearxEngineCaptcha: 300
+    SearxEngineTooManyRequests: 300
+    cf_SearxEngineCaptcha: 300
+    cf_SearxEngineAccessDenied: 300
+    recaptcha_SearxEngineCaptcha: 300
 server:
   secret_key: "change-me-local-dev-only"
   limiter: false

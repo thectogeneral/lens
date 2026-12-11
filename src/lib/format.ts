@@ -13,7 +13,10 @@ export function formatDate(iso: string | undefined): string | null {
 
 export const SOURCE_LABELS: Record<string, string> = {
   searxng: "Web",
+  "searxng-blogs": "Web (blogs)",
   marginalia: "Marginalia",
+  substack: "Substack",
+  devto: "DEV",
   wikipedia: "Wikipedia",
   hackernews: "HN",
   youtube: "YouTube",

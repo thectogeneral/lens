@@ -16,7 +16,7 @@ export default function About() {
       <h2 className="pt-2 text-xl font-semibold">Sources</h2>
       <ul className="list-disc space-y-1 pl-6">
         <li>Web articles: a self-hosted SearXNG instance.</li>
-        <li>Personal and independent blogs: Marginalia Search (CC-BY-NC-SA 4.0) and blog sites found in web results.</li>
+        <li>Personal blogs, newsletters and personal sites: Substack, DEV, Marginalia Search (CC-BY-NC-SA 4.0) and a blog-leaning web query. Blogs are placed earlier than other types.</li>
         <li>Reference: Wikipedia.</li>
         <li>Discussions: Hacker News, Stack Exchange, and Reddit when configured.</li>
         <li>Videos: YouTube, and TikTok when configured.</li>
@@ -26,7 +26,7 @@ export default function About() {
       <h2 className="pt-2 text-xl font-semibold">Ordering</h2>
       <p>
         Lens does not rank results. It merges what each source returns and interleaves them, so sources take turns and
-        each keeps its own order. A page returned by several sources appears once, with all of its sources listed.
+        each keeps its own order. Personal blogs are given roughly twice the room near the top. A page returned by several sources appears once, with all of its sources listed.
       </p>
       <h2 className="pt-2 text-xl font-semibold">What Lens shows and stores</h2>
       <p>

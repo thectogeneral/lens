@@ -72,4 +72,17 @@ describe("blog detection", () => {
     ]);
     expect(m?.result.type).toBe("blog");
   });
+
+  it("slots blogs earlier than other types at the same source rank", () => {
+    const merged = dedupe([
+      { source: "a", results: [mk({ url: "https://a1.com" }), mk({ url: "https://a2.com" }), mk({ url: "https://a3.com" })] },
+      { source: "b", results: [mk({ url: "https://b1.com", type: "blog" }), mk({ url: "https://b2.com", type: "blog" }), mk({ url: "https://b3.com", type: "blog" })] },
+    ]);
+    expect(urls(interleave(merged, ["a", "b"]))).toEqual(["b1.com", "a1.com", "b2.com", "b3.com", "a2.com", "a3.com"]);
+  });
+  it("tags newsletter and .blog hosts as personal blogs", () => {
+    expect(isPersonalBlog("https://x.beehiiv.com/p/a")).toBe(true);
+    expect(isPersonalBlog("https://alice.mataroa.blog/a")).toBe(true);
+    expect(isPersonalBlog("https://www.nytimes.com/a")).toBe(false);
+  });
 });

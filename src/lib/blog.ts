@@ -13,6 +13,22 @@ const BLOG_HOST_SUFFIXES = [
   "notion.site",
   "tumblr.com",
   "livejournal.com",
+  "beehiiv.com",
+  "buttondown.com",
+  "buttondown.email",
+  "mataroa.blog",
+  "micro.blog",
+  "hey.com",
+  "typepad.com",
+  "weebly.com",
+  "wixsite.com",
+  "squarespace.com",
+  "svbtle.com",
+  "postach.io",
+  "neocities.org",
+  "bearblog.dev",
+  "omg.lol",
+  "ghost.org",
 ];
 
 /** Large publishers that run a /blog/ section but are not personal blogs. */
@@ -29,6 +45,9 @@ export function isPersonalBlog(url: string): boolean {
   const host = u.hostname.toLowerCase().replace(/^www\./, "");
   if (BLOG_HOST_SUFFIXES.some((s) => host === s || host.endsWith(`.${s}`))) return true;
   if (CORPORATE.test(`${host}.`)) return false;
+  // The .blog TLD and newsletter./blog. subdomains are almost always writing sites.
+  if (host.endsWith(".blog") && !CORPORATE.test(`${host}.`)) return true;
+  if (host.startsWith("newsletter.")) return true;
   // `/blog/` paths are deliberately not used: company blogs (pluralsight.com/blog/...) would match.
   return host.startsWith("blog.");
 }

@@ -16,11 +16,13 @@ const schema = z.object({
   ),
 });
 
-/** Result pages fetched per query. */
-const PAGES = 3;
-
-export const searxng: Connector = {
-  id: "searxng",
+/**
+ * `pages` result pages are fetched per query. Keep it small: every page is an
+ * upstream engine request, and bursts get the engines rate-limited/CAPTCHA'd.
+ */
+function makeSearxng(id: string, buildQuery: (q: string) => string, PAGES: number): Connector {
+  return {
+  id,
   types: ["article", "blog"],
   enabled: () => Boolean(env.searxngUrl),
   async search(q, opts, signal) {
@@ -29,7 +31,7 @@ export const searxng: Connector = {
     // connector; later pages are best-effort.
     const fetchPage = (pageno: number) => {
       const url = new URL("/search", env.searxngUrl);
-      url.searchParams.set("q", q);
+      url.searchParams.set("q", buildQuery(q));
       url.searchParams.set("format", "json");
       url.searchParams.set("safesearch", "1");
       url.searchParams.set("pageno", String(pageno));
@@ -54,3 +56,17 @@ export const searxng: Connector = {
     }));
   },
 };
+}
+
+export const searxng = makeSearxng("searxng", (q) => q, 2);
+
+/**
+ * Same SearXNG instance, but the query is nudged toward the personal web
+ * (newsletters, "my thoughts" posts, personal blogs). Results are retyped as
+ * blogs only when the URL looks like one (see lib/blog.ts).
+ */
+export const searxngBlogs = makeSearxng(
+  "searxng-blogs",
+  (q) => `${q} ("my thoughts" OR newsletter OR "personal blog")`,
+  1,
+);

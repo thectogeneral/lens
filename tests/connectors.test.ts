@@ -7,6 +7,9 @@ import { abstractFromIndex, openalex } from "@/server/connectors/openalex";
 import { searxng } from "@/server/connectors/searxng";
 import { stackexchange } from "@/server/connectors/stackexchange";
 import { marginalia } from "@/server/connectors/marginalia";
+import { substack } from "@/server/connectors/substack";
+import { devto } from "@/server/connectors/devto";
+import { searxngBlogs } from "@/server/connectors/searxng";
 import { wikipedia } from "@/server/connectors/wikipedia";
 import { youtube } from "@/server/connectors/youtube";
 import { extractItems, monidReddit, monidTiktok } from "@/server/connectors/monid";
@@ -207,5 +210,36 @@ describe("monid", () => {
     expect(extractItems(null)).toEqual([]);
     expect(extractItems({ a: 1 })).toEqual([]);
     expect(extractItems([{ url: "x" }, "junk"])).toHaveLength(1);
+  });
+});
+
+describe("substack", () => {
+  it("maps newsletter posts as blogs", async () => {
+    const f = mockFetch(() => ({
+      results: [
+        { title: "T", canonical_url: "https://a.substack.com/p/t", subtitle: "sub", post_date: "2026-01-01T00:00:00Z", reaction_count: 5 },
+        { title: null, canonical_url: null },
+      ],
+    }));
+    const out = await substack.search("q", opts, sig());
+    expect(out).toEqual([expect.objectContaining({ url: "https://a.substack.com/p/t", type: "blog", snippet: "sub", engagement: expect.objectContaining({ score: 5 }) })]);
+    expect(String(f.mock.calls[0]?.[0])).toContain("substack.com/api/v1/post/search");
+  });
+});
+
+describe("devto", () => {
+  it("maps articles as blogs", async () => {
+    mockFetch(() => [{ title: "P", url: "https://dev.to/a/p", description: "d", public_reactions_count: 3 }]);
+    const [r] = await devto.search("q", opts, sig());
+    expect(r).toMatchObject({ url: "https://dev.to/a/p", type: "blog", snippet: "d" });
+  });
+});
+
+describe("searxng-blogs", () => {
+  it("adds personal-web terms to the query", async () => {
+    vi.stubEnv("SEARXNG_URL", "http://sx.local");
+    const f = mockFetch(() => ({ results: [] }));
+    await searxngBlogs.search("rust", opts, sig());
+    expect(new URL(String(f.mock.calls[0]?.[0])).searchParams.get("q")).toContain('rust ("my thoughts" OR newsletter');
   });
 });
