@@ -4,6 +4,7 @@ import { getJson } from "../services/http";
 import type { Connector } from "./types";
 
 const schema = z.object({
+  unresponsive_engines: z.array(z.array(z.string())).nullish(),
   results: z.array(
     z.object({
       url: z.string(),
@@ -24,6 +25,8 @@ function makeSearxng(id: string, buildQuery: (q: string) => string, PAGES: numbe
   return {
   id,
   types: ["article", "blog"],
+  // SearXNG waits for its slowest engine (outgoing.request_timeout = 4s).
+  minTimeoutMs: 5500,
   enabled: () => Boolean(env.searxngUrl),
   async search(q, opts, signal) {
     // One page is ~20-35 results; fetch several in parallel so long-tail pages
@@ -42,6 +45,13 @@ function makeSearxng(id: string, buildQuery: (q: string) => string, PAGES: numbe
     );
     const first = pages[0];
     if (!first || first.status === "rejected") throw first?.reason ?? new Error("searxng failed");
+    // SearXNG answers 200 with no results when its upstream engines time out or
+    // are CAPTCHA'd. Report that as an error (not cached, visible in the UI)
+    // rather than a genuine "nothing found".
+    const down = first.value.unresponsive_engines ?? [];
+    if (first.value.results.length === 0 && down.length > 0) {
+      throw new Error(`searxng engines unavailable: ${down.map((e) => e.join(" ")).join(", ")}`);
+    }
     const seen = new Set<string>();
     const rows = pages
       .flatMap((p) => (p.status === "fulfilled" ? p.value.results : []))

@@ -19,7 +19,7 @@ Only SearXNG is needed; Wikipedia, Hacker News, Stack Exchange, Internet Archive
 | `YOUTUBE_API_KEY` | Enables YouTube (10,000 units/day; each search costs 101) |
 | `MONID_API_KEY` | Enables Reddit and TikTok via Monid free tools (50/h, 200/day shared) |
 | `CONTACT_EMAIL` | Put in the User-Agent / OpenAlex polite pool |
-| `CONNECTOR_TIMEOUT_MS` | Per-connector timeout (default 3500) |
+| `CONNECTOR_TIMEOUT_MS` | Per-connector timeout (default 5000; SearXNG gets at least 5500, WordPress 7000) |
 | `CACHE_TTL_SECONDS` | Search cache TTL (default 86400) |
 | `MARGINALIA_API_KEY`, `STACKEXCHANGE_KEY`, `STACKEXCHANGE_SITE`, `OPENALEX_API_KEY`, `DATABASE_PATH`, `RATE_LIMIT_PER_MIN` | Optional |
 

@@ -17,7 +17,7 @@ export const env = {
   },
   get timeoutMs() {
     const n = Number(process.env.CONNECTOR_TIMEOUT_MS);
-    return Number.isFinite(n) && n > 0 ? n : 3500;
+    return Number.isFinite(n) && n > 0 ? n : 5000;
   },
   get cacheTtlSeconds() {
     const n = Number(process.env.CACHE_TTL_SECONDS);

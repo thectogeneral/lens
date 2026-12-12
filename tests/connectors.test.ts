@@ -48,6 +48,11 @@ describe("searxng", () => {
     expect(out).toEqual([expect.objectContaining({ url: "https://a.com/x", title: "A", type: "article" })]);
     expect(String(f.mock.calls[0]?.[0])).toContain("format=json");
   });
+  it("treats zero results with unresponsive engines as an error", async () => {
+    vi.stubEnv("SEARXNG_URL", "http://sx.local");
+    mockFetch(() => ({ results: [], unresponsive_engines: [["duckduckgo", "CAPTCHA"]] }));
+    await expect(searxng.search("q", opts, sig())).rejects.toThrow(/engines unavailable/);
+  });
   it("rejects malformed responses (Zod)", async () => {
     vi.stubEnv("SEARXNG_URL", "http://sx.local");
     mockFetch(() => ({ nope: true }));

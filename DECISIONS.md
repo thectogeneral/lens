@@ -56,3 +56,8 @@ Each entry: what differs from the brief (or what the brief left open), and why.
   - Substack now fetches 2 result pages (second best-effort). Cache key prefix v4.
   - Upstream load: a search now sends 4 SearXNG requests (web ×2, blogs, newsletters). If engines get CAPTCHA'd again, drop the web page count to 1 first.
 
+## Timeouts and empty SearXNG answers
+- Default connector timeout raised from 3.5s to **5s** (`CONNECTOR_TIMEOUT_MS`). With 13+ sources in parallel, Substack, OpenAlex, Stack Exchange and Internet Archive regularly crossed 3.5s; results stream in as each source finishes, so a longer ceiling does not delay early results.
+- SearXNG: `outgoing.request_timeout` is 4s and the SearXNG connectors have a 5.5s floor, so SearXNG can return whatever its engines produced instead of being cut off by Lens first.
+- SearXNG returns HTTP 200 with zero results when all its engines time out or are CAPTCHA'd. That case (empty results and non-empty `unresponsive_engines`) is now an **error**, so it is not cached and shows as a failed source instead of a silent "nothing found".
+
